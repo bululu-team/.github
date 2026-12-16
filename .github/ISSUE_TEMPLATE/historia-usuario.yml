@@ -1,4 +1,4 @@
-name: Historia de Usuario (SERVITRUCK)
+name: Historia de Usuario
 description: Crear una historia de usuario alineada al flujo Scrumban, Gherkin, DoR y DoD
 title: "[HU-XX] - "
 labels: ["historia-usuario"]
@@ -9,7 +9,7 @@ body:
       label: Narrativa de la Historia
       description: Expresa el valor operativo en lenguaje de negocio (sin jerga técnica interna).
       value: |
-        **Como** [Rol operativo en SERVITRUCK, ej. Analista de Almacén / Jefe de Patio]
+        **Como** [Rol operativo, ej. Analista de Almacén]
         **Quiero** [Acción clara y ejecutable en la interfaz]
         **Para** [Beneficio operativo tangible o mitigación de error]
     validations:
@@ -19,12 +19,11 @@ body:
     id: contexto-dominio
     attributes:
       label: Contexto, Glosario e Identificadores Canónicos
-      description: Vincula el Glosario de MkDocs y detalla si intervienen identificadores maestros (VIN, Chasis, Motor, SKU) o límites con Odoo.
+      description: Vincula el Glosario de MkDocs y detalla si intervienen identificadores maestros.
       placeholder: |
         - **Términos en Glosario MkDocs:** [Enlace a servitruck-docs/01-negocio/glosario]
         - **Archivo / pestaña específica:** ej. Formato_Inspeccion_Apresto_Rev3.xlsx
         - **Identificadores involucrados:** VIN / SKU / Código de Embarque
-        - **Frontera Odoo:** Confirmar que no duplica lógica contable/fiscal (SENIAT/facturación).
     validations:
       required: false
 
@@ -59,9 +58,7 @@ body:
           required: false
         - label: Criterios de aceptación en Gherkin validados conjuntamente por Líder y QA.
           required: false
-        - label: Constancia escrita de aprobación funcional (OK explícito) de Gustavo, Livia o usuario operativo designado.
-          required: false
-        - label: Sin bloqueos técnicos de arquitectura, dependencias externas ni indefiniciones de BD (respetando frontera SSOT vs. Odoo).
+        - label: Sin bloqueos técnicos de arquitectura, dependencias externas ni indefiniciones de BD.
           required: false
 
   - type: checkboxes
@@ -78,5 +75,5 @@ body:
           required: false
         - label: Documentación en MkDocs (diagramas, endpoints API o glosario) actualizada y versionada.
           required: false
-        - label: Funcionalidad desplegada y verificada en Staging, lista para la Demo Quincenal.
+        - label: Funcionalidad desplegada y verificada.
           required: false
