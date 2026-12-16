@@ -1,33 +1,122 @@
-name: Historia de Usuario
-description: Crear una nueva historia de usuario funcional
-title: "[US]: "
-labels: ["user-story"]
+name: Historia de Usuario (SERVITRUCK)
+description: Crear una historia de usuario alineada al flujo Scrumban, Gherkin, DoR y DoD
+title: "[HU-XX] - "
+labels: ["historia-usuario"]
 body:
+  - type: dropdown
+    id: agregado-dominio
+    attributes:
+      label: Agregado / Módulo de Dominio
+      description: Selecciona el dominio operativo al que pertenece esta historia (SSOT SERVITRUCK).
+      options:
+        - Repuestos (SKU / Almacén / Packing List)
+        - Vehículos (VIN / Chasis / Apresto PDI)
+        - Importaciones y Embarques
+        - Post-venta / Taller
+        - Garantías y Reclamos a Planta
+        - Transversal / Arquitectura
+    validations:
+      required: true
+
   - type: textarea
     id: narrativa
     attributes:
-      label: Narrativa
-      description: Describe la necesidad desde la perspectiva del usuario.
+      label: Narrativa de la Historia
+      description: Expresa el valor operativo en lenguaje de negocio (sin jerga técnica interna).
       value: |
-        **Como** [rol o tipo de usuario]
-        **Quiero** [acción o funcionalidad]
-        **Para** [beneficio o valor esperado]
+        **Como** [Rol operativo en SERVITRUCK, ej. Analista de Almacén / Jefe de Patio]
+        **Quiero** [Acción clara y ejecutable en la interfaz]
+        **Para** [Beneficio operativo tangible o mitigación de error]
     validations:
       required: true
+
+  - type: dropdown
+    id: insumo-excel
+    attributes:
+      label: Insumo / Documento Excel de Referencia
+      description: Hoja de cálculo o formato SINOTRUCK que origina o respalda este flujo.
+      options:
+        - Packing list de productos importados
+        - Certificado de origen
+        - Formato de inspección y apresto operativo (PDI)
+        - Registro de novedades y reclamos
+        - Dashboard de recepción y calidad
+        - Lista de reclamos (estado, falla y severidad)
+        - Otro / Nuevo proceso (especificar abajo)
+    validations:
+      required: false
+
+  - type: textarea
+    id: contexto-dominio
+    attributes:
+      label: Contexto, Glosario e Identificadores Canónicos
+      description: Vincula el Glosario de MkDocs y detalla si intervienen identificadores maestros (VIN, Chasis, Motor, SKU) o límites con Odoo.
+      placeholder: |
+        - **Términos en Glosario MkDocs:** [Enlace a servitruck-docs/01-negocio/glosario]
+        - **Archivo / pestaña específica:** ej. Formato_Inspeccion_Apresto_Rev3.xlsx
+        - **Identificadores involucrados:** VIN / SKU / Código de Embarque
+        - **Frontera Odoo:** Confirmar que no duplica lógica contable/fiscal (SENIAT/facturación).
+    validations:
+      required: false
 
   - type: textarea
     id: criterios-aceptacion
     attributes:
-      label: Criterios de Aceptación
-      description: Condiciones verificables para dar por completada la historia.
+      label: Criterios de Aceptación (Gherkin)
+      description: Redactar en formato Dado / Cuando / Entonces (incluyendo camino feliz y casos borde/excepciones). Validado por Líder y QA antes de pasar a Ready.
       placeholder: |
-        - [ ] Dado que..., cuando..., entonces...
-        - [ ] Caso borde / validación...
-    validations:
-      required: true
+        **Escenario 1: [Camino feliz]**
+        - **Dado** que...
+        - **Y** ...
+        - **Cuando** ...
+        - **Entonces** ...
 
-  - type: textarea
-    id: notas-tecnicas
+        **Escenario 2: [Caso borde / Discrepancia]**
+        - **Dado** que...
+        - **Cuando** ...
+        - **Entonces** ...
+    validations:
+      required: false
+
+  - type: input
+    id: aprobacion-funcional
     attributes:
-      label: Notas técnicas o dependencias (opcional)
-      placeholder: Enlaces a diseños, endpoints o repositorios involucrados.
+      label: Evidencia de Aprobación Funcional (OK escrito)
+      description: "Filtro de entrada obligatorio antes de pasar a Desarrollo: enlace o referencia al visto bueno de Gustavo, Livia o usuario operativo."
+      placeholder: "Pendiente en Refinamiento (pegar enlace a comentario, correo o fecha de aprobación)"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: dor
+    attributes:
+      label: "Definition of Ready (DoR) — Checklist de Entrada a Desarrollo"
+      description: Todos los ítems deben estar marcados antes de mover la historia a la columna «Listo para Desarrollo (Ready)».
+      options:
+        - label: Términos técnicos y de negocio definidos y cruzados en el Glosario de MkDocs.
+          required: false
+        - label: Narrativa clara (Como / Quiero / Para) explicitando el valor operativo real.
+          required: false
+        - label: Criterios de aceptación en Gherkin validados conjuntamente por Líder y QA.
+          required: false
+        - label: Constancia escrita de aprobación funcional (OK explícito) de Gustavo, Livia o usuario operativo designado.
+          required: false
+        - label: Sin bloqueos técnicos de arquitectura, dependencias externas ni indefiniciones de BD (respetando frontera SSOT vs. Odoo).
+          required: false
+
+  - type: checkboxes
+    id: dod
+    attributes:
+      label: "Definition of Done (DoD) — Checklist de Cierre a Hecho"
+      description: Todos los ítems deben estar marcados antes de mover la historia a «Listo para Demo / Hecho (Done)».
+      options:
+        - label: Pull Request revisado y aprobado por al menos un par o el Líder Técnico.
+          required: false
+        - label: Suite de pruebas automatizadas (unitarias y de integración) en verde en CI sin regresiones.
+          required: false
+        - label: Totalidad de escenarios Gherkin ejecutados y validados por QA en Staging.
+          required: false
+        - label: Documentación en MkDocs (diagramas, endpoints API o glosario) actualizada y versionada.
+          required: false
+        - label: Funcionalidad desplegada y verificada en Staging, lista para la Demo Quincenal.
+          required: false
