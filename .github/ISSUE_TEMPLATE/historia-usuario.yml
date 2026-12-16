@@ -3,21 +3,6 @@ description: Crear una historia de usuario alineada al flujo Scrumban, Gherkin, 
 title: "[HU-XX] - "
 labels: ["historia-usuario"]
 body:
-  - type: dropdown
-    id: agregado-dominio
-    attributes:
-      label: Agregado / Módulo de Dominio
-      description: Selecciona el dominio operativo al que pertenece esta historia (SSOT SERVITRUCK).
-      options:
-        - Repuestos (SKU / Almacén / Packing List)
-        - Vehículos (VIN / Chasis / Apresto PDI)
-        - Importaciones y Embarques
-        - Post-venta / Taller
-        - Garantías y Reclamos a Planta
-        - Transversal / Arquitectura
-    validations:
-      required: true
-
   - type: textarea
     id: narrativa
     attributes:
@@ -29,22 +14,6 @@ body:
         **Para** [Beneficio operativo tangible o mitigación de error]
     validations:
       required: true
-
-  - type: dropdown
-    id: insumo-excel
-    attributes:
-      label: Insumo / Documento Excel de Referencia
-      description: Hoja de cálculo o formato SINOTRUCK que origina o respalda este flujo.
-      options:
-        - Packing list de productos importados
-        - Certificado de origen
-        - Formato de inspección y apresto operativo (PDI)
-        - Registro de novedades y reclamos
-        - Dashboard de recepción y calidad
-        - Lista de reclamos (estado, falla y severidad)
-        - Otro / Nuevo proceso (especificar abajo)
-    validations:
-      required: false
 
   - type: textarea
     id: contexto-dominio
@@ -75,15 +44,6 @@ body:
         - **Dado** que...
         - **Cuando** ...
         - **Entonces** ...
-    validations:
-      required: false
-
-  - type: input
-    id: aprobacion-funcional
-    attributes:
-      label: Evidencia de Aprobación Funcional (OK escrito)
-      description: "Filtro de entrada obligatorio antes de pasar a Desarrollo: enlace o referencia al visto bueno de Gustavo, Livia o usuario operativo."
-      placeholder: "Pendiente en Refinamiento (pegar enlace a comentario, correo o fecha de aprobación)"
     validations:
       required: false
 
