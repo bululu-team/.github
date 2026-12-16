@@ -1,0 +1,33 @@
+name: Historia de Usuario
+description: Crear una nueva historia de usuario funcional
+title: "[US]: "
+labels: ["user-story"]
+body:
+  - type: textarea
+    id: narrativa
+    attributes:
+      label: Narrativa
+      description: Describe la necesidad desde la perspectiva del usuario.
+      value: |
+        **Como** [rol o tipo de usuario]
+        **Quiero** [acción o funcionalidad]
+        **Para** [beneficio o valor esperado]
+    validations:
+      required: true
+
+  - type: textarea
+    id: criterios-aceptacion
+    attributes:
+      label: Criterios de Aceptación
+      description: Condiciones verificables para dar por completada la historia.
+      placeholder: |
+        - [ ] Dado que..., cuando..., entonces...
+        - [ ] Caso borde / validación...
+    validations:
+      required: true
+
+  - type: textarea
+    id: notas-tecnicas
+    attributes:
+      label: Notas técnicas o dependencias (opcional)
+      placeholder: Enlaces a diseños, endpoints o repositorios involucrados.
