@@ -105,9 +105,9 @@ jobs:
           git pull --ff-only origin "$BRANCH"
 
           if [ -n "$ENV_FILE" ]; then
-            docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d --build --wait
+            docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d --build --wait --remove-orphans
           else
-            docker compose -f "$COMPOSE_FILE" up -d --build --wait
+            docker compose -f "$COMPOSE_FILE" up -d --build --wait --remove-orphans
           fi
 
           # Comprueba que el servicio arrancó sano antes de dar por bueno el deploy
@@ -121,4 +121,5 @@ jobs:
           fi
 
           docker image prune -f >/dev/null || true
+          docker builder prune --keep-storage 5GB --filter "until=168h" -f >/dev/null || true
           REMOTE
