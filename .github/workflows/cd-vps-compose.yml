@@ -1,0 +1,124 @@
+name: CD — Deploy Docker Compose via SSH
+
+# Workflow reutilizable de la organización para desplegar cualquier repo en el VPS por SSH.
+# No guarda rutas ni credenciales fijas: las recibe por inputs y Organization Secrets/Variables.
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: Entorno de GitHub destino (staging o production)
+        required: true
+        type: string
+      branch:
+        description: Rama Git a actualizar en el servidor (qa o main)
+        required: true
+        type: string
+      app_dir:
+        description: Ruta absoluta del repositorio en el VPS
+        required: true
+        type: string
+      compose_file:
+        description: Archivo Docker Compose a desplegar
+        required: true
+        type: string
+      env_file:
+        description: Archivo .env opcional pasado con --env-file
+        required: false
+        type: string
+        default: ""
+      container_name:
+        description: Nombre del contenedor para validar estado healthy al finalizar
+        required: false
+        type: string
+        default: ""
+      known_hosts:
+        description: Huella pública SSH del VPS (ssh-keyscan) para verificación estricta
+        required: false
+        type: string
+        default: ""
+    secrets:
+      VPS_HOST:
+        required: true
+      VPS_PORT:
+        required: false
+      VPS_USER:
+        required: true
+      VPS_SSH_KEY:
+        required: true
+
+jobs:
+  deploy:
+    name: Deploy to ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    # Evita que dos despliegues simultáneos sobre la misma app y entorno pisen el build
+    concurrency:
+      group: cd-${{ inputs.environment }}-${{ inputs.app_dir }}
+      cancel-in-progress: false
+    steps:
+      # Carga la llave privada SSH en memoria solo durante este job
+      - name: Load SSH key
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.VPS_SSH_KEY }}
+
+      # Actualiza el repo en el VPS y reconstruye el contenedor con sus .env locales
+      - name: Deploy via SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_KNOWN_HOSTS: ${{ inputs.known_hosts }}
+          APP_DIR: ${{ inputs.app_dir }}
+          BRANCH: ${{ inputs.branch }}
+          COMPOSE_FILE: ${{ inputs.compose_file }}
+          ENV_FILE: ${{ inputs.env_file }}
+          CONTAINER_NAME: ${{ inputs.container_name }}
+        run: |
+          set -euo pipefail
+          # Si VPS_KNOWN_HOSTS está configurado, valida estrictamente la identidad del VPS
+          STRICT_HOST_KEY="accept-new"
+          if [ -n "$VPS_KNOWN_HOSTS" ]; then
+            mkdir -p ~/.ssh
+            chmod 700 ~/.ssh
+            printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+            chmod 600 ~/.ssh/known_hosts
+            STRICT_HOST_KEY="yes"
+          fi
+
+          ssh -p "$VPS_PORT" \
+            -o StrictHostKeyChecking="$STRICT_HOST_KEY" \
+            -o ConnectTimeout=15 \
+            "$VPS_USER@$VPS_HOST" \
+            "APP_DIR=$(printf '%q' "$APP_DIR") \
+             BRANCH=$(printf '%q' "$BRANCH") \
+             COMPOSE_FILE=$(printf '%q' "$COMPOSE_FILE") \
+             ENV_FILE=$(printf '%q' "$ENV_FILE") \
+             CONTAINER_NAME=$(printf '%q' "$CONTAINER_NAME") \
+             bash -s" <<'REMOTE'
+          set -euo pipefail
+
+          cd "$APP_DIR"
+          git fetch origin "$BRANCH"
+          git checkout "$BRANCH"
+          git pull --ff-only origin "$BRANCH"
+
+          if [ -n "$ENV_FILE" ]; then
+            docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d --build --wait
+          else
+            docker compose -f "$COMPOSE_FILE" up -d --build --wait
+          fi
+
+          # Comprueba que el servicio arrancó sano antes de dar por bueno el deploy
+          if [ -n "$CONTAINER_NAME" ]; then
+            status=$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$CONTAINER_NAME")
+            echo "Container $CONTAINER_NAME status: $status"
+            if [ "$status" != "healthy" ] && [ "$status" != "running" ]; then
+              docker logs --tail 50 "$CONTAINER_NAME" || true
+              exit 1
+            fi
+          fi
+
+          docker image prune -f >/dev/null || true
+          REMOTE
