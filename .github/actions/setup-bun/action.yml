@@ -1,0 +1,36 @@
+name: Setup Bun and Install Dependencies
+description: Instala Bun, reutiliza la caché de dependencias e instala el lockfile exacto.
+
+inputs:
+  bun-version:
+    description: Versión de Bun a instalar
+    required: false
+    default: "1.5.0"
+  working-directory:
+    description: Directorio donde viven package.json y bun.lock
+    required: false
+    default: "."
+
+runs:
+  using: composite
+  steps:
+    # Instala la misma versión de Bun usada en los contenedores de desarrollo
+    - name: Setup Bun
+      uses: oven-sh/setup-bun@v2
+      with:
+        bun-version: ${{ inputs.bun-version }}
+
+    # Reutiliza paquetes descargados entre ejecuciones mientras bun.lock no cambie
+    - name: Cache Bun dependencies
+      uses: actions/cache@v4
+      with:
+        path: ~/.bun/install/cache
+        key: ${{ runner.os }}-bun-${{ hashFiles(format('{0}/bun.lock', inputs.working-directory)) }}
+        restore-keys: |
+          ${{ runner.os }}-bun-
+
+    # Instala dependencias exactas sin modificar bun.lock
+    - name: Install dependencies
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: bun install --frozen-lockfile
