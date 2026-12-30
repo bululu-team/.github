@@ -1,6 +1,6 @@
 name: Historia de Usuario
-description: Crear una historia de usuario alineada al flujo Scrumban, Gherkin, DoR y DoD
-title: "[HU-XX] - "
+description: Crear una historia de usuario con narrativa, criterios de aceptación (Gherkin) y preguntas abiertas
+title: "HU-XX — "
 labels: ["historia-usuario"]
 body:
   - type: textarea
@@ -9,71 +9,38 @@ body:
       label: Narrativa de la Historia
       description: Expresa el valor operativo en lenguaje de negocio (sin jerga técnica interna).
       value: |
-        **Como** [Rol operativo, ej. Analista de Almacén]
-        **Quiero** [Acción clara y ejecutable en la interfaz]
-        **Para** [Beneficio operativo tangible o mitigación de error]
+        **COMO** [Rol operativo]
+
+        **QUIERO** [Acción clara y ejecutable]
+
+        **PARA** [Beneficio operativo tangible o mitigación de error]
     validations:
       required: true
-
-  - type: textarea
-    id: contexto-dominio
-    attributes:
-      label: Contexto, Glosario e Identificadores Canónicos
-      description: Vincula el Glosario de MkDocs y detalla si intervienen identificadores maestros.
-      placeholder: |
-        - **Términos en Glosario MkDocs:** [Enlace a servitruck-docs/01-negocio/glosario]
-        - **Archivo / pestaña específica:** ej. Formato_Inspeccion_Apresto_Rev3.xlsx
-        - **Identificadores involucrados:** VIN / SKU / Código de Embarque
-    validations:
-      required: false
 
   - type: textarea
     id: criterios-aceptacion
     attributes:
       label: Criterios de Aceptación (Gherkin)
-      description: Redactar en formato Dado / Cuando / Entonces (incluyendo camino feliz y casos borde/excepciones). Validado por Líder y QA antes de pasar a Ready.
+      description: Redactar en formato Dado / Cuando / Entonces (camino feliz y casos borde/excepciones).
       placeholder: |
         **Escenario 1: [Camino feliz]**
         - **Dado** que...
-        - **Y** ...
         - **Cuando** ...
         - **Entonces** ...
 
-        **Escenario 2: [Caso borde / Discrepancia]**
+        **Escenario 2: [Caso borde / Excepción]**
         - **Dado** que...
         - **Cuando** ...
         - **Entonces** ...
     validations:
+      required: true
+
+  - type: textarea
+    id: preguntas-abiertas
+    attributes:
+      label: Preguntas abiertas
+      description: Dudas funcionales o decisiones pendientes por confirmar con negocio.
+      placeholder: |
+        - [Pregunta o definición pendiente]
+    validations:
       required: false
-
-  - type: checkboxes
-    id: dor
-    attributes:
-      label: "Definition of Ready (DoR) — Checklist de Entrada a Desarrollo"
-      description: Todos los ítems deben estar marcados antes de mover la historia a la columna «Listo para Desarrollo (Ready)».
-      options:
-        - label: Términos técnicos y de negocio definidos y cruzados en el Glosario de MkDocs.
-          required: false
-        - label: Narrativa clara (Como / Quiero / Para) explicitando el valor operativo real.
-          required: false
-        - label: Criterios de aceptación en Gherkin validados conjuntamente por Líder y QA.
-          required: false
-        - label: Sin bloqueos técnicos de arquitectura, dependencias externas ni indefiniciones de BD.
-          required: false
-
-  - type: checkboxes
-    id: dod
-    attributes:
-      label: "Definition of Done (DoD) — Checklist de Cierre a Hecho"
-      description: Todos los ítems deben estar marcados antes de mover la historia a «Listo para Demo / Hecho (Done)».
-      options:
-        - label: Pull Request revisado y aprobado por al menos un par o el Líder Técnico.
-          required: false
-        - label: Suite de pruebas automatizadas (unitarias y de integración) en verde en CI sin regresiones.
-          required: false
-        - label: Totalidad de escenarios Gherkin ejecutados y validados por QA en Staging.
-          required: false
-        - label: Documentación en MkDocs (diagramas, endpoints API o glosario) actualizada y versionada.
-          required: false
-        - label: Funcionalidad desplegada y verificada.
-          required: false
