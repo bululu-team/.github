@@ -1,4 +1,4 @@
-name: CD — Deploy Docker Compose via SSH
+name: CD - Deploy Docker Compose via SSH
 
 # Workflow reutilizable de la organización para desplegar cualquier repo en el VPS por SSH.
 # No guarda rutas ni credenciales fijas: las recibe por inputs y Organization Secrets/Variables.
